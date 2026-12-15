@@ -101,3 +101,4 @@ h1{animation:none}
 .film-nav{position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:center;font:11px var(--mono)}
 .film-nav>*{background:#f3f1eb;color:#171714;padding:6px 8px;border-radius:2px}
 .personal-film{position:absolute;inset:0;margin:auto;width:min(100%,56.25svh);height:auto;max-height:100%;aspect-ratio:9/16}
+#story{width:min(100%,56.25svh);height:auto;aspect-ratio:9/16;max-height:100%;display:block}
