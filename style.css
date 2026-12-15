@@ -82,3 +82,15 @@ h1{font-size:clamp(75px,16vw,125px)}
 .telegram{margin-bottom:50px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.intro{height:172svh;--progress:0}
+.intro-stage{height:calc(100svh - 82px);position:sticky;top:0;display:grid;place-items:center;text-align:center;overflow:hidden}
+.intro-stage strong{display:block;font-size:clamp(150px,35vmin,460px);font-weight:500;line-height:.83;letter-spacing:-.08em;padding-right:.08em}
+.intro-stage h2{font-size:clamp(32px,5vmin,68px);margin-top:.35em}
+.intro-stage>div{opacity:calc(1 - var(--progress)*.88);transform:translateY(calc(var(--progress)*-12vh))}
+.traveler{position:absolute;top:calc(48% + var(--progress)*43%);left:calc(51% - var(--progress)*38%);width:clamp(14px,2vmin,25px);aspect-ratio:1;border-radius:50%;background:var(--red)}
+.intro-stage>a{position:absolute;bottom:18px;right:5%;font:12px var(--mono)}
+h1{animation:none}
+.project{opacity:calc(.35 + .65 * var(--reveal,1))}
+.project-art{transform:translateY(calc((1 - var(--reveal,1))*28px))}
+.portrait{display:grid;place-items:center;width:min(72vw,350px);aspect-ratio:1;margin-bottom:40px;background:#ede9df;color:#242321;font-size:clamp(52px,10vw,130px);font-weight:700;letter-spacing:-.09em;mask-image:radial-gradient(circle,#000 var(--radius,10px),transparent calc(var(--radius,10px) + .5px));mask-size:12px 12px}
+.portrait img{width:100%;height:100%;object-fit:cover}

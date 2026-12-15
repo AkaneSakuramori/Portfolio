@@ -10,7 +10,7 @@ for (let index = 0; index < 34; index++) {
 const canvas = document.querySelector("#field");
 const context = canvas.getContext("2d");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let frame = 0;
+
 
 function draw(time) {
   const size = canvas.clientWidth;
@@ -55,18 +55,31 @@ function draw(time) {
   context.fill();
 }
 
-function update(time) {
-  draw(time);
-  frame = requestAnimationFrame(update);
+
+const intro = document.querySelector(".intro");
+const portrait = document.querySelector(".portrait");
+const avatar = portrait.querySelector("img");
+function showAvatar() {
+  avatar.hidden = false;
+  portrait.querySelector("span").hidden = true;
 }
-const observer = new IntersectionObserver(([entry]) => {
-  cancelAnimationFrame(frame);
-  draw(performance.now());
-  if (entry.isIntersecting && !reducedMotion.matches) frame = requestAnimationFrame(update);
-});
-observer.observe(canvas);
-new ResizeObserver(() => draw(performance.now())).observe(canvas);
-reducedMotion.addEventListener("change", () => {
-  observer.unobserve(canvas);
-  observer.observe(canvas);
-});
+if (avatar.complete && avatar.naturalWidth) showAvatar();
+avatar.addEventListener("load", showAvatar);
+
+const projects = [...document.querySelectorAll(".project")];
+function clamp(value) { return Math.max(0, Math.min(1, value)); }
+function renderScroll() {
+  const progress = clamp(-intro.getBoundingClientRect().top / Math.max(1, intro.offsetHeight - innerHeight));
+  intro.style.setProperty("--progress", reducedMotion.matches ? 0 : progress);
+  draw(scrollY * 3);
+  for (const project of projects) {
+    const reveal = clamp((innerHeight - project.getBoundingClientRect().top) / (innerHeight * .35));
+    project.style.setProperty("--reveal", reducedMotion.matches ? 1 : reveal);
+  }
+  const reveal = clamp((innerHeight - portrait.getBoundingClientRect().top) / Math.min(280, innerHeight * .4));
+  portrait.style.setProperty("--radius", (reducedMotion.matches ? 10 : 1 + reveal * 9) + "px");
+}
+window.addEventListener("scroll", renderScroll, {passive:true});
+window.addEventListener("resize", renderScroll);
+reducedMotion.addEventListener("change", renderScroll);
+renderScroll();
