@@ -94,3 +94,10 @@ h1{animation:none}
 .project-art{transform:translateY(calc((1 - var(--reveal,1))*28px))}
 .portrait{display:grid;place-items:center;width:min(72vw,350px);aspect-ratio:1;margin-bottom:40px;background:#ede9df;color:#242321;font-size:clamp(52px,10vw,130px);font-weight:700;letter-spacing:-.09em;mask-image:radial-gradient(circle,#000 var(--radius,10px),transparent calc(var(--radius,10px) + .5px));mask-size:12px 12px}
 .portrait img{width:100%;height:100%;object-fit:cover}
+
+.film{height:850vh;height:850svh;background:#e8e8e8}
+.film-screen{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:hidden;background:var(--film-bg,#e8e8e8)}
+.film video{width:100%;height:100%;object-fit:contain;min-height:0}
+.film-nav{position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:center;font:11px var(--mono)}
+.film-nav>*{background:#f3f1eb;color:#171714;padding:6px 8px;border-radius:2px}
+.personal-film{position:absolute;inset:0;margin:auto;width:min(100%,56.25svh);height:auto;max-height:100%;aspect-ratio:9/16}

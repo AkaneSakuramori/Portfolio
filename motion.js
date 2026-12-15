@@ -56,7 +56,15 @@ function draw(time) {
 }
 
 
-const intro = document.querySelector(".intro");
+const film = document.querySelector(".film");
+const video = film.querySelector("video");
+let desiredTime = 0;
+function seekFilm() {
+  if (video.readyState < 1 || video.seeking) return;
+  if (Math.abs(video.currentTime - desiredTime) > .016) video.currentTime = desiredTime;
+}
+video.addEventListener("loadedmetadata", renderScroll);
+video.addEventListener("seeked", seekFilm);
 const portrait = document.querySelector(".portrait");
 const avatar = portrait.querySelector("img");
 function showAvatar() {
@@ -69,8 +77,11 @@ avatar.addEventListener("load", showAvatar);
 const projects = [...document.querySelectorAll(".project")];
 function clamp(value) { return Math.max(0, Math.min(1, value)); }
 function renderScroll() {
-  const progress = clamp(-intro.getBoundingClientRect().top / Math.max(1, intro.offsetHeight - innerHeight));
-  intro.style.setProperty("--progress", reducedMotion.matches ? 0 : progress);
+  const screen = film.firstElementChild;
+  const progress = clamp(-film.getBoundingClientRect().top / Math.max(1, film.offsetHeight - screen.offsetHeight));
+  desiredTime = progress * (Number.isFinite(video.duration) ? Math.max(0, video.duration - .04) : 0);
+  screen.style.setProperty("--film-bg", desiredTime >= 11.5 ? "#0a0a0a" : "#e8e8e8");
+  seekFilm();
   draw(scrollY * 3);
   for (const project of projects) {
     const reveal = clamp((innerHeight - project.getBoundingClientRect().top) / (innerHeight * .35));
@@ -83,3 +94,4 @@ window.addEventListener("scroll", renderScroll, {passive:true});
 window.addEventListener("resize", renderScroll);
 reducedMotion.addEventListener("change", renderScroll);
 renderScroll();
+
