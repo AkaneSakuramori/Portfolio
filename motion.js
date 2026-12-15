@@ -1,88 +1,38 @@
-const wave = document.querySelector(".wave");
-for (let index = 0; index < 34; index++) {
-  const bar = document.createElement("i");
-  const envelope = Math.sin(Math.PI * index / 33);
-  const height = 8 + envelope * (28 + 55 * Math.abs(Math.sin(index * 1.76)));
-  bar.style.setProperty("--height", height + "%");
-  wave.append(bar);
+const scenes = [...document.querySelectorAll(".scene")];
+const ball = document.querySelector("#ball");
+let stops = [];
+let frame = 0;
+function measure() {
+  stops = scenes.map(scene => {
+    const ring = scene.querySelector(".anchor").getBoundingClientRect();
+    return {scroll: scene.offsetTop, x:ring.left+ring.width/2, y:ring.top+scrollY+ring.height/2};
+  });
+  render();
 }
-
-const canvas = document.querySelector("#field");
-const context = canvas.getContext("2d");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-
-function draw(time) {
-  const size = canvas.clientWidth;
-  if (!context || !size) return;
-  const density = Math.min(devicePixelRatio, 2);
-  const pixels = Math.round(size * density);
-  if (canvas.width !== pixels || canvas.height !== pixels) {
-    canvas.width = pixels;
-    canvas.height = pixels;
-  }
-  context.setTransform(pixels, 0, 0, pixels, 0, 0);
-  context.clearRect(0, 0, 1, 1);
-  const phase = reducedMotion.matches ? 0.6 : time / 1900;
-  context.strokeStyle = "#d6d1c7";
-  context.lineWidth = 1 / size;
-  context.beginPath();
-  context.arc(.5, .5, .405, 0, 2 * Math.PI);
-  context.moveTo(.5, .045);
-  context.lineTo(.5, .955);
-  context.moveTo(.045, .5);
-  context.lineTo(.955, .5);
-  context.stroke();
-
-  for (let row = -11; row <= 11; row++) {
-    for (let column = -11; column <= 11; column++) {
-      const x = column / 28;
-      const y = row / 28;
-      const distance = Math.hypot(x, y);
-      if (distance > .39) continue;
-      const ripple = Math.sin(29 * distance + 2 * Math.atan2(y, x) - phase);
-      const radius = .002 + .011 * (ripple + 1) / 2;
-      context.fillStyle = "#191916";
-      context.beginPath();
-      context.arc(.5 + x, .5 + y, radius, 0, 2 * Math.PI);
-      context.fill();
-    }
-  }
-  const angle = phase * .7 - .85;
-  context.fillStyle = "#ee3a20";
-  context.beginPath();
-  context.arc(.5 + Math.cos(angle) * .405, .5 + Math.sin(angle) * .405, .019, 0, 2 * Math.PI);
-  context.fill();
+function clamp(n){return Math.min(1,Math.max(0,n));}
+function render(){
+  frame=0;
+  let i=0;
+  while(i+1<stops.length && scrollY>=stops[i+1].scroll) i++;
+  const a=stops[i], b=stops[Math.min(i+1,stops.length-1)];
+  const progress=clamp((scrollY-a.scroll)/Math.max(1,b.scroll-a.scroll));
+  // Hold, accelerate on the fall, then absorb the landing with two small rebounds.
+  const fall=clamp((progress-.08)/.73);
+  const sweep=fall*fall*(3-2*fall);
+  const settle=clamp((progress-.81)/.19);
+  const bounce=32*Math.abs(Math.sin(settle*Math.PI*2))*(1-settle);
+  const x=a.x+(b.x-a.x)*sweep+Math.sin(fall*Math.PI)*Math.min(innerWidth*.12,90)*(i%2?-1:1);
+  const y=a.y+(b.y-a.y)*fall*fall-bounce;
+  const squash=Math.sin(settle*Math.PI*4)*(1-settle)*.2;
+  ball.style.transform='translate3d('+(x-9)+'px,'+(y-9)+'px,0) scale('+(1+squash)+','+(1-squash)+')';
+  scenes.forEach((scene,index)=>{
+    const reveal=index<=i?1:index===i+1?clamp((progress-.79)/.16):0;
+    scene.style.setProperty("--show",reveal);
+  });
 }
-
-
-const film = document.querySelector(".film");
-const portrait = document.querySelector(".portrait");
-const avatar = portrait.querySelector("img");
-function showAvatar() {
-  avatar.hidden = false;
-  portrait.querySelector("span").hidden = true;
-}
-if (avatar.complete && avatar.naturalWidth) showAvatar();
-avatar.addEventListener("load", showAvatar);
-
-const projects = [...document.querySelectorAll(".project")];
-function clamp(value) { return Math.max(0, Math.min(1, value)); }
-function renderScroll() {
-  const screen = film.firstElementChild;
-  const progress = clamp(-film.getBoundingClientRect().top / Math.max(1, film.offsetHeight - screen.offsetHeight));
-  paintStory(progress, reducedMotion.matches);
-  const heroBounds = canvas.getBoundingClientRect();
-  if (heroBounds.bottom > 0 && heroBounds.top < innerHeight) draw(scrollY * 3);
-  for (const project of projects) {
-    const reveal = clamp((innerHeight - project.getBoundingClientRect().top) / (innerHeight * .35));
-    project.style.setProperty("--reveal", reducedMotion.matches ? 1 : reveal);
-  }
-  const reveal = clamp((innerHeight - portrait.getBoundingClientRect().top) / Math.min(280, innerHeight * .4));
-  portrait.style.setProperty("--radius", (reducedMotion.matches ? 10 : 1 + reveal * 9) + "px");
-}
-window.addEventListener("scroll", renderScroll, {passive:true});
-window.addEventListener("resize", renderScroll);
-reducedMotion.addEventListener("change", renderScroll);
-renderScroll();
-
+function schedule(){if(!frame)frame=requestAnimationFrame(render);}
+measure();
+document.documentElement.classList.add("moving");
+addEventListener("scroll",schedule,{passive:true});
+new ResizeObserver(measure).observe(document.body);
+addEventListener("resize",measure);
