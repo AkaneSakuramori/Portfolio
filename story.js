@@ -10,7 +10,7 @@ function circle(x,y,r,color){
   pen.fillStyle=color;pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);pen.fill();
 }
 function type(words,x,y,size,color,weight=700){
-  pen.fillStyle=color;pen.font=weight+" "+size+"px Arial, sans-serif";pen.fillText(words,x,y);
+  pen.fillStyle=color;pen.font=weight+" "+size+"px Arial, sans-serif";pen.fillText(String(words).toUpperCase(),x,y);
 }
 function line(points,color,width){
   pen.strokeStyle=color;pen.lineWidth=width;pen.lineJoin="round";pen.beginPath();
@@ -35,19 +35,19 @@ function paintStory(progress,reduce){
     pen.beginPath();pen.ellipse(176,307,54,58,0,0,Math.PI*2);pen.stroke();
     pen.save();pen.clip();pen.fillStyle=red;
     const fillY=325-30*Math.sin(t*3);
-    pen.beginPath();pen.moveTo(105,fillY);pen.quadraticCurveTo(168,fillY+19*Math.sin(t*5),245,fillY-5);pen.lineTo(245,380);pen.lineTo(105,380);pen.fill();pen.restore();type("years of building",69,416,30,ink);
+    pen.beginPath();pen.moveTo(105,fillY);pen.quadraticCurveTo(168,fillY+19*Math.sin(t*5),245,fillY-5);pen.lineTo(245,380);pen.lineTo(105,380);pen.fill();pen.restore();type("years of building",42,416,24,ink);
     pen.restore();
   }else if(t<5.3){
     const q=smooth((t-3.22)/.65);
     type("Hi",67-14*q,365-110*q,134-75*q,ink);
-    pen.save();pen.globalAlpha=q;type(", I’m",106,255,56,ink);type("Utkarsh",52,320,60,ink);type("Dubey.",52,383,60,ink);pen.restore();
+    pen.save();pen.globalAlpha=q;type(", I’m",106,255,56,ink);type("Utkarsh",52,320,56,ink);type("Dubey.",52,383,56,ink);pen.restore();
   }else if(t<20.9){
     const scenes=[[5.3,"I build","Sonara","Music intelligence"],[10.9,"I research","VNTS","Neural network training"],[15,"I publish","Dharma Watch","Newsroom software"],[18.6,"I automate","AlphaShare","Telegram file sharing"]];
     const index=scenes.findLastIndex(scene=>t>=scene[0]);
     const [start,verb,name,subtitle]=scenes[index];
     const q=smooth((t-start-.65)/.85);
     type(verb,42,288-167*q,38-20*q,fg);
-    type(name,42,352-187*q,(name.length>8?42:64)-13*q,fg);
+    type(name,42,352-187*q,(name.length>8?36:64)-13*q,fg);
     pen.save();pen.globalAlpha=q;type(subtitle,42,194,16,fg,400);
     if(index===0){
       for(let i=0;i<42;i++){const height=12+Math.abs(Math.sin(i*.26+t*2)*Math.cos(i*.73))*100;pen.fillStyle=i%7===0?red:ink;pen.fillRect(46+i*6.4,342-height/2,4,height);}
@@ -69,7 +69,7 @@ function paintStory(progress,reduce){
     }
     pen.fillStyle=ink;pen.fillRect(20,250,320,147);
     if(t<26){type(String(Math.min(4,1+Math.floor((t-20.9)*1.3))),151,337,84,paper);type("featured projects",107,372,19,paper);}
-    else{type("Utkarsh Dubey",39,320,42,paper);type("@luminary_lush",50,363,23,paper,400);}
+    else{type("Utkarsh Dubey",39,320,32,paper);type("@luminary_lush",50,363,23,paper,400);}
   }
   const sample=t*15,i=Math.floor(sample),a=dotTrack[i],b=dotTrack[Math.min(i+1,dotTrack.length-1)],mix=sample-i;
   if(t>2.38&&a&&a[2]>0){
